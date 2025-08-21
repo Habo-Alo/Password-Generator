@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Password Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .checkboxes {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 10px;
+            accent-color: #667eea;
+        }
+
+        .checkbox-item label {
+            margin-bottom: 0;
+            font-size: 14px;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin: 20px 0;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .password-output {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            position: relative;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .password-text {
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            word-break: break-all;
+            line-height: 1.4;
+        }
+
+        .copy-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .copy-btn:hover {
+            background: #218838;
+        }
+
+        .copy-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+
+        .strength-indicator {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .strength-strong {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Password Generator</h1>
+        
+        <div class="form-group">
+            <label for="length">Password Length (minimum 16):</label>
+            <input type="number" id="length" min="16" max="128" value="16">
+        </div>
+
+        <div class="form-group">
+            <label>Character Types:</label>
+            <div class="checkboxes">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="uppercase" checked>
+                    <label for="uppercase">Uppercase (A-Z)</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="lowercase" checked>
+                    <label for="lowercase">Lowercase (a-z)</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="numbers" checked>
+                    <label for="numbers">Numbers (0-9)</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="symbols" checked>
+                    <label for="symbols">Special Characters</label>
+                </div>
+            </div>
+        </div>
+
+        <button class="generate-btn" onclick="generatePassword()">Generate Password</button>
+
+        <div class="password-output" id="passwordOutput">
+            <span style="color: #666; font-style: italic;">Click "Generate Password" to create a secure password</span>
+        </div>
+
+        <button class="copy-btn" id="copyBtn" onclick="copyPassword()" disabled>Copy to Clipboard</button>
+
+        <div class="error" id="errorMessage"></div>
+
+        <div class="strength-indicator strength-strong" id="strengthIndicator" style="display: none;">
+            Strong Password Generated ✓
+        </div>
+    </div>
+
+    <script>
+        function generatePassword() {
+            const length = parseInt(document.getElementById('length').value);
+            const useUppercase = document.getElementById('uppercase').checked;
+            const useLowercase = document.getElementById('lowercase').checked;
+            const useNumbers = document.getElementById('numbers').checked;
+            const useSymbols = document.getElementById('symbols').checked;
+
+            // Clear previous error
+            document.getElementById('errorMessage').textContent = '';
+
+            // Validation
+            if (length < 16) {
+                document.getElementById('errorMessage').textContent = 'Password length must be at least 16 characters.';
+                return;
+            }
+
+            if (!useUppercase && !useLowercase && !useNumbers && !useSymbols) {
+                document.getElementById('errorMessage').textContent = 'Please select at least one character type.';
+                return;
+            }
+
+            // Character sets
+            const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const lowercase = 'abcdefghijklmnopqrstuvwxyz';
+            const numbers = '0123456789';
+            const symbols = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+
+            let charset = '';
+            let guaranteedChars = '';
+
+            // Build character set and ensure at least one character from each selected type
+            if (useUppercase) {
+                charset += uppercase;
+                guaranteedChars += uppercase[Math.floor(Math.random() * uppercase.length)];
+            }
+            if (useLowercase) {
+                charset += lowercase;
+                guaranteedChars += lowercase[Math.floor(Math.random() * lowercase.length)];
+            }
+            if (useNumbers) {
+                charset += numbers;
+                guaranteedChars += numbers[Math.floor(Math.random() * numbers.length)];
+            }
+            if (useSymbols) {
+                charset += symbols;
+                guaranteedChars += symbols[Math.floor(Math.random() * symbols.length)];
+            }
+
+            // Generate remaining characters
+            let password = guaranteedChars;
+            for (let i = guaranteedChars.length; i < length; i++) {
+                password += charset[Math.floor(Math.random() * charset.length)];
+            }
+
+            // Shuffle the password to avoid predictable patterns
+            password = password.split('').sort(() => Math.random() - 0.5).join('');
+
+            // Display the password
+            document.getElementById('passwordOutput').innerHTML = `<span class="password-text">${password}</span>`;
+            document.getElementById('copyBtn').disabled = false;
+            document.getElementById('strengthIndicator').style.display = 'block';
+
+            // Store password for copying
+            window.generatedPassword = password;
+        }
+
+        function copyPassword() {
+            if (window.generatedPassword) {
+                navigator.clipboard.writeText(window.generatedPassword).then(() => {
+                    const copyBtn = document.getElementById('copyBtn');
+                    const originalText = copyBtn.textContent;
+                    copyBtn.textContent = 'Copied!';
+                    copyBtn.style.background = '#17a2b8';
+                    
+                    setTimeout(() => {
+                        copyBtn.textContent = originalText;
+                        copyBtn.style.background = '#28a745';
+                    }, 2000);
+                }).catch(() => {
+                    alert('Failed to copy password. Please select and copy manually.');
+                });
+            }
+        }
+
+        // Generate initial password on page load
+        window.onload = function() {
+            generatePassword();
+        };
+    </script>
+</body>
+</html>
